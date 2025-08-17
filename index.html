@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oráculo FX - Inteligência Artificial para Trading Forex</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: #0a0a0f;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .glow {
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.7);
+        }
+        
+        .glow-box {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: rgba(59, 130, 246, 0.5);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+        
+        .ai-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+        
+        .hud-element {
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(5px);
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .btn-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .chart-container {
+            background: linear-gradient(145deg, #0f172a, #1e293b);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .signal-confidence-high {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-left: 3px solid #10b981;
+        }
+        
+        .signal-confidence-medium {
+            background-color: rgba(234, 179, 8, 0.1);
+            border-left: 3px solid #eab308;
+        }
+        
+        .signal-confidence-low {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        
+        .ai-avatar {
+            border: 2px solid #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+        
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .module-card {
+            transition: all 0.3s ease;
+        }
+        
+        .tooltip {
+            position: relative;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1e293b;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Particles Background -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Navigation -->
+    <nav class="bg-gray-900/80 backdrop-blur-md border-b border-gray-800 fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <span class="text-2xl font-bold gradient-text">ORÁCULO FX</span>
+                    </div>
+                    <div class="hidden md:block">
+                        <div class="ml-10 flex items-baseline space-x-4">
+                            <a href="#home" class="nav-link text-white px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                            <a href="#about" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Sobre</a>
+                            <a href="#ai" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">IA Oráculo</a>
+                            <a href="#education" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Estudos</a>
+                            <a href="#signals" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Sinais</a>
+                            <a href="#dashboard" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                            <a href="#contact" class="nav-link text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Contato</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-4 flex items-center md:ml-6">
+                        <button class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-4 py-2 rounded-md text-sm font-medium btn-hover">
+                            <i class="fas fa-robot mr-2"></i>Ativar IA
+                        </button>
+                    </div>
+                </div>
+                <div class="-mr-2 flex md:hidden">
+                    <button type="button" id="mobile-menu-button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div class="hidden md:hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="text-white block px-3 py-2 rounded-md text-base font-medium">Home</a>
+                <a href="#about" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Sobre</a>
+                <a href="#ai" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">IA Oráculo</a>
+                <a href="#education" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Estudos</a>
+                <a href="#signals" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Sinais</a>
+                <a href="#dashboard" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Dashboard</a>
+                <a href="#contact" class="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Contato</a>
+            </div>
+            <div class="pt-4 pb-3 border-t border-gray-700">
+                <div class="flex items-center px-5">
+                    <button class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-4 py-2 rounded-md text-sm font-medium w-full btn-hover">
+                        <i class="fas fa-robot mr-2"></i>Ativar IA
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <div>
+                <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                    <span class="gradient-text glow">Oráculo FX IA</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-300 mb-8">
+                    <span class="font-bold">Estude com os melhores.</span> <span class="font-bold text-blue-400">Decida com precisão cirúrgica.</span>
+                </p>
+                <p class="text-gray-400 mb-8">
+                    A inteligência artificial que transforma traders iniciantes em especialistas e potencializa a performance dos profissionais.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white px-6 py-3 rounded-lg font-medium btn-hover ai-pulse">
+                        <i class="fas fa-bolt mr-2"></i>Ativar IA Agora
+                    </button>
+                    <button class="bg-gray-800 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium btn-hover border border-gray-700">
+                        <i class="fas fa-chart-line mr-2"></i>Ver Sinais em Tempo Real
+                    </button>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="hud-element rounded-xl p-1 glow-box">
+                    <div class="bg-gray-900 rounded-lg overflow-hidden">
+                        <div class="bg-gray-800 p-4 flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500 mr-2"></div>
+                            <div class="text-xs text-gray-400 ml-auto">EUR/USD • M15</div>
+                        </div>
+                        <div class="chart-container h-80">
+                            <!-- Chart placeholder -->
+                            <div class="flex items-center justify-center h-full">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-candlestick text-5xl text-blue-500 mb-4"></i>
+                                    <p class="text-gray-400">Gráfico interativo em tempo real</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-800 p-3 flex justify-between items-center">
+                            <div class="flex space-x-2">
+                                <span class="px-2 py-1 bg-blue-900/50 text-blue-400 text-xs rounded">RSI: 42</span>
+                                <span class="px-2 py-1 bg-purple-900/50 text-purple-400 text-xs rounded">Stoch: 18</span>
+                                <span class="px-2 py-1 bg-green-900/50 text-green-400 text-xs rounded">Vol: ▲2.4%</span>
+                            </div>
+                            <div class="text-xs text-gray-400">
+                                <span class="text-green-400">1.0874</span> <span class="text-gray-500">|</span> <span class="text-red-400">1.0852</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="absolute -bottom-6 -right-6 bg-blue-500/20 backdrop-blur-sm rounded-full w-32 h-32 z-0"></div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- About Section -->
+    <section id="about" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                <span class="gradient-text">Sobre o Projeto</span>
+            </h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto mb-6"></div>
+            <p class="text-gray-400 max-w-3xl mx-auto">
+                O Oráculo FX nasceu da necessidade de democratizar o acesso à análise profissional no mercado Forex, combinando tecnologia de ponta com pedagogia financeira.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="hud-element p-8 rounded-xl">
+                <div class="flex items-center mb-6">
+                    <div class="bg-blue-500/20 p-3 rounded-full mr-4">
+                        <i class="fas fa-bullseye text-blue-500 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Nossa Missão</h3>
+                </div>
+                <p class="text-gray-300">
+                    Democratizar o acesso ao conhecimento e à análise inteligente no Forex, eliminando as barreiras que impedem traders individuais de competir em igualdade com instituições financeiras.
+                </p>
+                <div class="mt-6 pt-6 border-t border-gray-800">
+                    <div class="flex space-x-4">
+                        <div class="flex-1 bg-gray-900/50 p-4 rounded-lg">
+                            <h4 class="text-blue-400 font-medium mb-2"><i class="fas fa-unlock-alt mr-2"></i>Acesso</h4>
+                            <p class="text-sm text-gray-400">Tecnologia de ponta disponível para todos</p>
+                        </div>
+                        <div class="flex-1 bg-gray-900/50 p-4 rounded-lg">
+                            <h4 class="text-purple-400 font-medium mb-2"><i class="fas fa-graduation-cap mr-2"></i>Educação</h4>
+                            <p class="text-sm text-gray-400">Formação completa do básico ao avançado</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hud-element p-8 rounded-xl">
+                <div class="flex items-center mb-6">
+                    <div class="bg-purple-500/20 p-3 rounded-full mr-4">
+                        <i class="fas fa-eye text-purple-500 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white">Nossa Visão</h3>
+                </div>
+                <p class="text-gray-300">
+                    Tornar todo trader um especialista com ajuda da IA, criando uma nova geração de profissionais que dominam tanto a técnica quanto a psicologia do trading.
+                </p>
+                <div class="mt-6 pt-6 border-t border-gray-800">
+                    <div class="flex space-x-4">
+                        <div class="flex-1 bg-gray-900/50 p-4 rounded-lg">
+                            <h4 class="text-green-400 font-medium mb-2"><i class="fas fa-robot mr-2"></i>IA Assistente</h4>
+                            <p class="text-sm text-gray-400">Análise em tempo real e suporte 24/7</p>
+                        </div>
+                        <div class="flex-1 bg-gray-900/50 p-4 rounded-lg">
+                            <h4 class="text-yellow-400 font-medium mb-2"><i class="fas fa-trophy mr-2"></i>Excelência</h4>
+                            <p class="text-sm text-gray-400">Padrão institucional para traders individuais</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- AI Section -->
+    <section id="ai" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto bg-gray-900/50 rounded-xl my-12">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                <span class="gradient-text">IA Oráculo FX</span>
+            </h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto mb-6"></div>
+            <p class="text-gray-400 max-w-3xl mx-auto">
+                Seu assistente pessoal de trading, combinando análise técnica avançada com inteligência artificial para oferecer insights precisos em tempo real.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2">
+                <div class="hud-element rounded-xl overflow-hidden">
+                    <div class="bg-gray-800 p-4 flex items-center">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center mr-3 ai-avatar">
+                                <i class="fas fa-robot text-blue-500"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white">Oráculo FX IA</h3>
+                                <p class="text-xs text-gray-400">Online - Pronto para analisar</p>
+                            </div>
+                        </div>
+                        <div class="ml-auto flex space-x-2">
+                            <button class="w-8 h-8 rounded-full bg-gray-700 hover:bg-gray-600 flex items-center justify-center tooltip">
+                                <i class="fas fa-microphone text-blue-400"></i>
+                                <span class="tooltip-text">Comando por voz</span>
+                            </button>
+                            <button class="w-8 h-8 rounded-full bg-gray-700 hover:bg-gray-600 flex items-center justify-center tooltip">
+                                <i class="fas fa-chart-bar text-purple-400"></i>
+                                <span class="tooltip-text">Análise avançada</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-900 p-6 h-96 overflow-y-auto">
+                        <!-- AI Chat -->
+                        <div class="flex mb-4">
+                            <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center mr-3 flex-shrink-0">
+                                <i class="fas fa-robot text-blue-500"></i>
+                            </div>
+                            <div class="bg-gray-800 p-4 rounded-lg max-w-3/4">
+                                <p class="text-white">Olá, eu sou o Oráculo FX IA. Como posso ajudar você hoje? Aqui estão algumas coisas que posso fazer:</p>
+                                <ul class="mt-2 text-gray-300 list-disc list-inside text-sm">
+                                    <li>Analisar qualquer par de moedas em tempo real</li>
+                                    <li>Identificar oportunidades de entrada e saída</li>
+                                    <li>Explicar conceitos de trading</li>
+                                    <li>Monitorar até 10 pares simultaneamente</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end mb-4">
+                            <div class="bg-blue-500/20 p-4 rounded-lg max-w-3/4">
+                                <p class="text-white">Qual a próxima entrada no EUR/USD?</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex mb-4">
+                            <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center mr-3 flex-shrink-0">
+                                <i class="fas fa-robot text-blue-500"></i>
+                            </div>
+                            <div class="bg-gray-800 p-4 rounded-lg max-w-3/4">
+                                <p class="text-white">Analisando EUR/USD no timeframe H1:</p>
+                                <div class="mt-2 p-3 bg-gray-700/50 rounded">
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="text-gray-300">RSI:</span>
+                                        <span class="text-blue-400">42 (neutro)</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="text-gray-300">Stochastic:</span>
+                                        <span class="text-green-400">18 (sobrevendido)</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm mb-2">
+                                        <span class="text-gray-300">Price Action:</span>
+                                        <span class="text-yellow-400">Testando suporte</span>
+                                    </div>
+                                    <p class="text-sm text-white mt-2">Próxima entrada potencial em <span class="text-green-400">1.0850</span> com alvo em <span class="text-red-400">1.0900</span> e stop em <span class="text-red-400">1.0820</span>.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-end mb-4">
+                            <div class="bg-blue-500/20 p-4 rounded-lg max-w-3/4">
+                                <p class="text-white">Mostrar análise do GBP/JPY</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800 p-4 border-t border-gray-700">
+                        <div class="relative">
+                            <input type="text" placeholder="Digite sua pergunta para a IA..." class="w-full bg-gray-900 text-white p-3 pr-12 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button class="absolute right-3 top-3 text-blue-400 hover:text-blue-300">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="hud-element p-6 rounded-xl h-full">
+                    <h3 class="text-xl font-bold text-white mb-6">Capacidades da IA</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="bg-green-500/20 p-2 rounded-lg mr-4">
+                                <i class="fas fa-chart-line text-green-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-white">Análise Multitarefa</h4>
+                                <p class="text-sm text-gray-400">Monitora até 10 pares simultaneamente com atualizações em tempo real</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-purple-500/20 p-2 rounded-lg mr-4">
+                                <i class="fas fa-water text-purple-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-white">Leitura Institucional</h4>
+                                <p class="text-sm text-gray-400">Identifica zonas de liquidez e interesse dos grandes players</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-blue-500/20 p-2 rounded-lg mr-4">
+                                <i class="fas fa-check-double text-blue-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-white">Confirmação Múltipla</h4>
+                                <p class="text-sm text-gray-400">Sinais validados por price action, RSI, Stochastic e volume</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-yellow-500/20 p-2 rounded-lg mr-4">
+                                <i class="fas fa-graduation-cap text-yellow-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-white">Modo Educativo</h4>
+                                <p class="text-sm text-gray-400">Explica o racional por trás de cada análise e sinal</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-red-500/20 p-2 rounded-lg mr-4">
+                                <i class="fas fa-bell text-red-500"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-white">Alertas Personalizados</h4>
+                                <p class="text-sm text-gray-400">Notificações por email, app ou WhatsApp conforme sua preferência</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-800">
+                        <h4 class="font-medium text-white mb-3">Comandos de Voz Exemplos:</h4>
+                        <div class="space-y-3">
+                            <div class="bg-gray-800/50 p-3 rounded-lg">
+                                <p class="text-sm text-blue-400">"Oráculo, análise do EUR/USD"</p>
+                            </div>
+                            <div class="bg-gray-800/50 p-3 rounded-lg">
+                                <p class="text-sm text-blue-400">"Quais pares estão sobrecomprados?"</p>
+                            </div>
+                            <div class="bg-gray-800/50 p-3 rounded-lg">
+                                <p class="text-sm text-blue-400">"Mostre oportunidades de compra"</p>
+                            </div>
+                            <div class="bg-gray-800/50 p-3 rounded-lg">
+                                <p class="text-sm text-blue-400">"Explique o sinal no GBP/JPY"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Education Section -->
+    <section id="education" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                <span class="gradient-text">Área de Estudos</span>
+            </h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto mb-6"></div>
+            <p class="text-gray-400 max-w-3xl mx-auto">
+                Currículo completo do básico ao avançado com módulos interativos, simuladores e certificação reconhecida no mercado.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+            <div class="module-card hud-element p-6 rounded-xl">
+                <div class="bg-blue-500/10 p-4 rounded-lg mb-4">
+                    <i class="fas fa-baby text-blue-500 text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">Nível Básico</h3>
+                <p class="text-gray-400 mb-4">Fundamentos do Forex, terminologia, plataformas e primeiras operações.</p>
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm text-gray-400 mb-1">
+                        <span>Progresso</span>
+                        <span>15%</span>
+                    </div>
+                    <div class="w-full bg-gray-800 rounded-full h-1.5">
+                        <div class="progress-bar h-1.5 rounded-full" style="width: 15%"></div>
+                    </div>
+                </div>
+                <button class="w-full bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 py-2 rounded-lg font-medium btn-hover">
+                    Começar Módulo
+                </button>
+            </div>
+            
+            <div class="module-card hud-element p-6 rounded-xl">
+                <div class="bg-purple-500/10 p-4 rounded-lg mb-4">
+                    <i class="fas fa-user-graduate text-purple-500 text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">Nível Intermediário</h3>
+                <p class="text-gray-400 mb-4">Análise técnica, indicadores, gerenciamento de risco e estratégias testadas.</p>
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm text-gray-400 mb-1">
+                        <span>Progresso</span>
+                        <span>0%</span>
+                    </div>
+                    <div class="w-full bg-gray-800 rounded-full h-1.5">
+                        <div class="progress-bar h-1.5 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                <button class="w-full bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 py-2 rounded-lg font-medium btn-hover" disabled>
+                    Bloqueado
+                </button>
+            </div>
+            
+            <div class="module-card hud-element p-6 rounded-xl">
+                <div class="bg-yellow-500/10 p-4 rounded-lg mb-4">
+                    <i class="fas fa-user-ninja text-yellow-500 text-3xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">Nível Avançado</h3>
+                <p class="text-gray-400 mb-4">Análise institucional, fluxo de ordens, psicologia do trading e estratégias profissionais.</p>
+                <div class="mb-4">
+                    <div class="flex justify-between text-sm text-gray-400 mb-1">
+                        <span>Progresso</span>
+                        <span>0%</span>
+                    </div>
+                    <div class="w-full bg-gray-800 rounded-full h-1.5">
+                        <div class="progress-bar h-1.5 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                <button class="w-full bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-400 py-2 rounded-lg font-medium btn-hover" disabled>
+                    Bloqueado
+                </button>
+            </div>
+        </div>
+        
+        <div class="hud-element rounded-xl overflow-hidden">
+            <div class="bg-gray-800 p-4 flex items-center">
+                <h3 class="font-bold text-white">Meu Progresso</h3>
+                <div class="ml-auto flex items-center">
+                    <span class="text-sm text-gray-400 mr-3">Certificação:</span>
+                    <span class="px-3 py-1 bg-gray-700 rounded-full text-xs font-medium text-yellow-400">Iniciante</span>
+                </div>
+            </div>
+            <div class="bg-gray-900 p-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-gray-800/50 p-4 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-400 text-sm">Módulos completos</span>
+                            <span class="text-blue-400 text-sm font-medium">2/24</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full" style="width: 8%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800/50 p-4 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-400 text-sm">Exercícios realizados</span>
+                            <span class="text-purple-400 text-sm font-medium">7/132</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full" style="width: 5%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800/50 p-4 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-400 text-sm">Simulações concluídas</span>
+                            <span class="text-green-400 text-sm font-medium">3/48</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full" style="width: 6%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800/50 p-4 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-400 text-sm">Tempo de estudo</span>
+                            <span class="text-yellow-400 text-sm font-medium">5h/120h</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="progress-bar h-2 rounded-full" style="width: 4%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8">
+                    <h4 class="text-lg font-medium text-white mb-4">Próximas Lições</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center bg-gray-800/50 p-3 rounded-lg">
+                            <div class="bg-blue-500/20 p-2 rounded-lg mr-4">
+                                <i class="fas fa-play-circle text-blue-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h5 class="font-medium text-white">Introdução à Análise Técnica</h5>
+                                <p class="text-xs text-gray-400">Módulo Básico • Lição 3</p>
+                            </div>
+                            <button class="bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 px-3 py-1 rounded-lg text-sm">
+                                Continuar
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center bg-gray-800/50 p-3 rounded-lg">
+                            <div class="bg-purple-500/20 p-2 rounded-lg mr-4">
+                                <i class="fas fa-lock text-purple-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h5 class="font-medium text-gray-500">Suporte e Resistência</h5>
+                                <p class="text-xs text-gray-600">Módulo Básico • Lição 4</p>
+                            </div>
+                            <button class="bg-gray-700 text-gray-500 px-3 py-1 rounded-lg text-sm" disabled>
+                                Bloqueado
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center bg-gray-800/50 p-3 rounded-lg">
+                            <div class="bg-purple-500/20 p-2 rounded-lg mr-4">
+                                <i class="fas fa-lock text-purple-400"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h5 class="font-medium text-gray-500">Padrões de Candlestick</h5>
+                                <p class="text-xs text-gray-600">Módulo Básico • Lição 5</p>
+                            </div>
+                            <button class="bg-gray-700 text-gray-500 px-3 py-1 rounded-lg text-sm" disabled>
+                                Bloqueado
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Signals Section -->
+    <section id="signals" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto bg-gray-900/50 rounded-xl my-12">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                <span class="gradient-text">Sinais ao Vivo</span>
+            </h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto mb-6"></div>
+            <p class="text-gray-400 max-w-3xl mx-auto">
+                Sinais em tempo real gerados pela IA Oráculo, com indicação de confiança e múltiplas confirmações técnicas.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <div class="lg:col-span-2">
+                <div class="hud-element rounded-xl overflow-hidden">
+                    <div class="bg-gray-800 p-4 flex items-center">
+                        <h3 class="font-bold text-white">Gráfico do Sinal Ativo</h3>
+                        <div class="ml-auto flex items-center space-x-2">
+                            <span class="text-xs bg-gray-700 px-2 py-1 rounded text-blue-400">EUR/USD</span>
+                            <span class="text-xs bg-gray-700 px-2 py-1 rounded text-purple-400">H1</span>
+                        </div>
+                    </div>
+                    <div class="chart-container h-80 bg-gray-900">
+                        <!-- Chart placeholder -->
+                        <div class="flex items-center justify-center h-full">
+                            <div class="text-center">
+                                <i class="fas fa-chart-line text-5xl text-blue-500 mb-4"></i>
+                                <p class="text-gray-400">Gráfico interativo do par selecionado</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-4">
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div>
+                                <p class="text-xs text-gray-400">Entrada</p>
+                                <p class="text-green-400 font-medium">1.0850</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400">Alvo</p>
+                                <p class="text-yellow-400 font-medium">1.0900</p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400">Stop</p>
+                                <p class="text-red-400 font-medium">1.0820</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="hud-element rounded-xl overflow-hidden h-full">
+                    <div class="bg-gray-800 p-4">
+                        <h3 class="font-bold text-white">Últimos Sinais</h3>
+                        <p class="text-xs text-gray-400">Atualizado em tempo real</p>
+                    </div>
+                    <div class="bg-gray-900 p-4 h-96 overflow-y-auto">
+                        <div class="space-y-3">
+                            <!-- Signal Item -->
+                            <div class="signal-confidence-high p-3 rounded-lg">
+                                <div class="flex justify-between items-start mb-1">
+                                    <div>
+                                        <span class="font-medium text-white">EUR/USD</span>
+                                        <span class="text-xs bg-blue-900/50 text-blue-400 px-2 py-0.5 rounded ml-2">COMPRA</span>
+                                    </div>
+                                    <div class="text-xs text-gray-400">10:25 AM</div>
+                                </div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-400">Entrada:</span>
+                                    <span class="text-green-400">1.0850</span>
+                                </div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-400">Alvo:</span>
+                                    <span class="text-yellow-400">1.0900 (+50 pips)</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Stop:</span>
+                                    <span class="text-red-400">1.0820 (-30 pips)</span>
+                                </div>
+                                <div class="mt-2 flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 rounded-full bg-green-500 mr-1"></span>
+                                        <span class="text-xs text-gray-400">Confiança: Alta</span>
+                                    </div>
+                                    <button class="text-xs bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 px-2 py-0.5 rounded">
+                                        Detalhes
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Signal Item -->
+                            <div class="signal-confidence-medium p-3 rounded-lg">
+                                <div class="flex justify-between items-start mb-1">
+                                    <div>
+                                        <span class="font-medium text-white">GBP/JPY</span>
+                                        <span class="text-xs bg-purple-900/50 text-purple-400 px-2 py-0.5 rounded ml-2">VENDA</span>
+                                    </div>
+                                    <div class="text-xs text-gray-400">09:45 AM</div>
+                                </div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-400">Entrada:</span>
+                                    <span class="text-green-400">158.20</span>
+                                </div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-400">Alvo:</span>
+                                    <span class="text-yellow-400">157.50 (-70 pips)</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Stop:</span>
+                                    <span class="text-red-400">158.70 (+50 pips)</span>
+                                </div>
+                                <div class="mt-2 flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 rounded-full bg-yellow-500 mr-1"></span>
+                                        <span class="text-xs text-gray-400">Confiança: Média</span>
+                                    </div>
+                                    <button class="text-xs bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 px-2 py-0.5 rounded">
+                                        Detalhes
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Signal Item -->
+                            <div class="signal-confidence-low p-3 rounded-lg">
+                                <div class="flex justify-between items-start mb-1">
+                                    <div>
+                                        <span class="font-medium text-white">USD/CAD</span>
+                                        <span class="text-xs bg-blue-900/50 text-blue-400 px-2 py-0.5 rounded ml-2">COMPRA</span>
+                                    </div>
+                                    <div class="text-xs text-gray-400">08:30 AM</div>
+                                </div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-400">Entrada:</span>
+                                    <span class="text-green-400">1.3520</span>
+                                </div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-400">Alvo:</span>
+                                    <span class="text-yellow-400">1.3570 (+50 pips)</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Stop:</span>
+                                    <span class="text-red-400">1.3480 (-40 pips)</span>
+                                </div>
+                                <div class="mt-2 flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 rounded-full bg-red-500 mr-1"></span>
+                                        <span class="text-xs text-gray-400">Confiança: Baixa</span>
+                                    </div>
+                                    <button class="text-xs bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 px-2 py-0.5 rounded">
+                                        Detalhes
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Signal Item -->
+                            <div class="signal-confidence-high p-3 rounded-lg">
+                                <div class="flex justify-between items-start mb-1">
+                                    <div>
+                                        <span class="font-medium text-white">AUD/NZD</span>
+                                        <span class="text-xs bg-purple-900/50 text-purple-400 px-2 py-0.5 rounded ml-2">VENDA</span>
+                                    </div>
+                                    <div class="text-xs text-gray-400">07:15 AM</div>
+                                </div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-400">Entrada:</span>
+                                    <span class="text-green-400">1.0920</span>
+                                </div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="text-gray-400">Alvo:</span>
+                                    <span class="text-yellow-400">1.0850 (-70 pips)</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Stop:</span>
+                                    <span class="text-red-400">1.0970 (+50 pips)</span>
+                                </div>
+                                <div class="mt-2 flex justify-between items-center">
+                                    <div class="flex items-center">
+                                        <span class="w-2 h-2 rounded-full bg-green-500 mr-1"></span>
+                                        <span class="text-xs text-gray-400">Confiança: Alta</span>
+                                    </div>
+                                    <button class="text-xs bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 px-2 py-0.5 rounded">
+                                        Detalhes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hud-element rounded-xl overflow-hidden">
+            <div class="bg-gray-800 p-4">
+                <h3 class="font-bold text-white">Configuração de Alertas</h3>
+                <p class="text-xs text-gray-400">Receba notificações dos sinais que mais interessam a você</p>
+            </div>
+            <div class="bg-gray-900 p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Pares de Moedas</label>
+                        <div class="space-y-2">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="eurusd" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700">
+                                <label for="eurusd" class="ml-2 text-sm text-gray-300">EUR/USD</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="gbpusd" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700">
+                                <label for="gbpusd" class="ml-2 text-sm text-gray-300">GBP/USD</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="usdjpy" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700">
+                                <label for="usdjpy" class="ml-2 text-sm text-gray-300">USD/JPY</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="gbpjpy" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700">
+                                <label for="gbpjpy" class="ml-2 text-sm text-gray-300">GBP/JPY</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Nível de Confiança</label>
+                        <div class="space-y-2">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="high-confidence" class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-600 rounded bg-gray-700" checked>
+                                <label for="high-confidence" class="ml-2 text-sm text-gray-300">Alta (🔵)</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="medium-confidence" class="h-4 w-4 text-yellow-600 focus:ring-yellow-500 border-gray-600 rounded bg-gray-700" checked>
+                                <label for="medium-confidence" class="ml-2 text-sm text-gray-300">Média (🟡)</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="low-confidence" class="h-4 w-4 text-red-600 focus:ring-red-500 border-gray-600 rounded bg-gray-700">
+                                <label for="low-confidence" class="ml-2 text-sm text-gray-300">Baixa (🔴)</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-2">Método de Notificação</label>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="email-notification" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700" checked>
+                                <label for="email-notification" class="ml-2 text-sm text-gray-300">Email</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="app-notification" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700" checked>
+                                <label for="app-notification" class="ml-2 text-sm text-gray-300">Aplicativo</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="whatsapp-notification" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-600 rounded bg-gray-700">
+                                <label for="whatsapp-notification" class="ml-2 text-sm text-gray-300">WhatsApp</label>
+                            </div>
+                        </div>
+                        <button class="mt-4 w-full bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 py-2 rounded-lg font-medium btn-hover">
+                            Salvar Configurações
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                <span class="gradient-text">Dashboard Pessoal</span>
+            </h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-blue-500 to-purple-600 mx-auto mb-6"></div>
+            <p class="text-gray-400 max-w-3xl mx-auto">
+                Acompanhe seu desempenho, operações simuladas e receba feedback personalizado da IA Oráculo.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <div class="lg:col-span-2">
+                <div class="hud-element rounded-xl overflow-hidden">
+                    <div class="bg-gray-800 p-4 flex items-center">
+                        <h3 class="font-bold text-white">Gráfico de Operações</h3>
+                        <div class="ml-auto flex items-center space-x-2">
+                            <span class="text-xs bg-gray-700 px-2 py-1 rounded text-blue-400">SIMULAÇÃO</span>
+                        </div>
+                    </div>
+                    <div class="chart-container h-80 bg-gray-900">
+                        <!-- Chart placeholder -->
+                        <div class="flex items-center justify-center h-full">
+                            <div class="text-center">
+                                <i class="fas fa-chart-pie text-5xl text-blue-500 mb-4"></i>
+                                <p class="text-gray-400">Dashboard interativo com seu histórico de operações</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="hud-element p-6 rounded-xl h-full">
+                    <h3 class="text-xl font-bold text-white mb-6">Meu Desempenho</h3>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-400">Taxa de Acerto</span>
+                                <span class="text-sm font-medium text-blue-400">72%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2">
+                                <div class="progress-bar h-2 rounded-full" style="width: 72%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-400">Risk-Reward Médio</span>
+                                <span class="text-sm font-medium text-purple-400">1:2.4</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2">
+                                <div class="progress-bar h-2 rounded-full" style="width: 70%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-400">Consistência</span>
+                                <span class="text-sm font-medium text-green-400">85%</span>
+                            </div>
+                            <div class="w-full bg-gray-800 rounded-full h-2">
+                                <div class="progress-bar h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-gray-800">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="bg-gray-800/50 p-3 rounded-lg">
+                                    <p class="text-xs text-gray-400">Operações</p>
+                                    <p class="text-xl font-bold text-white">132</p>
+                                </div>
+                                <div class="bg-gray-800/50 p-3 rounded-lg">
+                                    <p class="text-xs text-gray-400">Lucro Simulado</p>
+                                    <p class="text-xl font-bold text-green-400">+24.7%</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hud-element rounded-xl overflow-hidden">
+            <div class="bg-gray-800 p-4">
+                <h3 class="font-bold text-white">Feedback da IA</h3>
+                <p class="text-xs text-gray-400">Análise personalizada do seu desempenho e recomendações</p>
+            </div>
+            <div class="bg-gray-900 p-6">
+                <div class="flex mb-6">
+                    <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center mr-3 flex-shrink-0">
+                        <i class="fas fa-robot text-blue-500"></i>
+                    </div>
+                    <div class="bg-gray-800 p-4 rounded-lg flex-1">
+                        <p class="text-white">Analisando seu desempenho nas últimas 20 operações:</p>
+                        <ul class="mt-2 text-gray-300 list-disc list-inside text-sm space-y-1">
+                            <li>Sua taxa de acerto está <span class="text-green-400">8% acima</span> da média dos alunos</li>
+                            <li>Seu risk-reward está excelente, mantenha essa disciplina</li>
+                            <li>Evite operar em notícias importantes - 3 das 5 perdas foram nesse cenário</li>
+                            <li>Sua estratégia funciona melhor no <span class="text-blue-400">EUR/USD</span> que em outros pares</li>
+                        </ul>
+                        <div class="mt-3 p-2 bg-blue-900/20 rounded border border-blue-900/50">
+                            <p class="text-xs text-blue-400"><span class="font-bold">Recomendação:</span> Foque mais no EUR/USD entre 8h e 12h (GMT), evitando períodos de notícias.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-gray-800/50 p-4 rounded-lg">
+                        <h4 class="text-sm font-medium text-white mb-2">Melhor Par</h4>
+                        <div class="flex items-center">
+                            <div class="bg-green-500/20 p-2 rounded-lg mr-3">
+                                <i class="fas fa-trophy text-green-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-xl font-bold text-white">EUR/USD</p>
+                                <p class="text-xs text-gray-400">82% de acerto</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800/50 p-4 rounded-lg">
+                        <h4 class="text-sm font-medium text-white mb-2">Pior Par</h4>
+                        <div class="flex items-center">
+                            <div class="bg-red-500/20 p-2 rounded-lg mr-3">
+                                <i class="fas fa-exclamation-triangle text-red-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-xl font-bold text-white">GBP/JPY</p>
+                                <p class="text-xs text-gray-400">45% de acerto</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800/50 p-4 rounded-lg">
+                        <h4 class="text-sm font-medium text-white mb-2">Melhor Horário</h4>
+                        <div class="flex items-center">
+                            <div class="bg-blue-500/20 p-2 rounded-lg mr-3">
+                                <i class="fas fa-clock text-blue-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-xl font-bold text-white">08h-12h</p>
+                                <p class="text-xs text-gray-400">GMT (Londres)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+   </body>
+</html>
+    <script>
+    // Partículas animadas
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        particle.style.left = Math.random() * 100 + 'vw';
+        particle.style.top = Math.random() * 100 + 'vh';
+        particle.style.animationDuration = 5 + Math.random() * 10 + 's';
+        particlesContainer.appendChild(particle);
+    }
+
+    // Menu mobile
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // Simulação de IA
+    document.querySelectorAll('button').forEach(btn => {
+        if (btn.innerText.includes('Ativar IA')) {
+            btn.addEventListener('click', () => {
+                alert('🤖 IA Oráculo ativada! Analisando mercado...');
+            });
+        }
+    });
+    </script>
+</body>
+</html>
